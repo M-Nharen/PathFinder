@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" fill="none" role="img" aria-label="PathFinder">
+  <title>PathFinder</title>
+  <g>
+    <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-opacity="0.22" stroke-width="2.5"/>
+    <path d="M27.5 37.5 C 22 43, 16 44, 14 50 S 18 58, 24 56" stroke="var(--pf-accent-2, #F59E0B)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 6"/>
+    <circle cx="24" cy="56" r="3.6" fill="var(--pf-accent-2, #F59E0B)"/>
+    <path d="M43.5 14.5 L35.2 35.2 L28.8 28.8 Z" fill="var(--pf-accent, #2DD4BF)"/>
+    <path d="M28.8 28.8 L35.2 35.2 L27.5 37.5 Z" fill="currentColor" fill-opacity="0.85"/>
+    <circle cx="32" cy="32" r="2.4" fill="currentColor"/>
+  </g>
+  <text x="72" y="42" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="28" font-weight="700" letter-spacing="-0.5" fill="currentColor">Path<tspan fill="var(--pf-accent, #2DD4BF)">Finder</tspan></text>
+</svg>

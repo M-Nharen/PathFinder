@@ -22,3 +22,22 @@ def db():
         yield s
     finally:
         s.close()
+
+
+@pytest.fixture()
+def client(db):
+    from fastapi.testclient import TestClient
+
+    from app.auth import set_admin_password
+    from app.main import create_app
+
+    set_admin_password(db, "secret")
+    with TestClient(create_app(serve_frontend=False)) as c:
+        yield c
+
+
+@pytest.fixture()
+def admin(client):
+    r = client.post("/api/auth/login", json={"password": "secret", "remember": True})
+    assert r.status_code == 200, r.text
+    return client

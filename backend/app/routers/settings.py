@@ -1,8 +1,10 @@
+import os
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, File, UploadFile
 from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -68,18 +70,21 @@ def _db_file() -> Path:
 @router.get("/backup", dependencies=[Depends(require_admin)])
 def download_backup(db: Session = Depends(get_db)):
     """Consistent copy of the SQLite DB (admin only — contains the password hash)."""
-    path = _db_file()
-    out = path.with_name(f"backup-{today().isoformat()}.db")
     import sqlite3
+    import tempfile
 
+    path = _db_file()
+    fd, tmp_name = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
     src = sqlite3.connect(str(path))
-    dst = sqlite3.connect(str(out))
+    dst = sqlite3.connect(tmp_name)
     with dst:
         src.backup(dst)
     src.close()
     dst.close()
-    return FileResponse(str(out), filename=f"pathfinder-backup-{today().isoformat()}.db",
-                        media_type="application/x-sqlite3")
+    return FileResponse(tmp_name, filename=f"pathfinder-backup-{today().isoformat()}.db",
+                        media_type="application/x-sqlite3",
+                        background=BackgroundTask(lambda: os.path.exists(tmp_name) and os.remove(tmp_name)))
 
 
 @router.post("/restore")

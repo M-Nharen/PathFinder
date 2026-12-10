@@ -55,7 +55,7 @@ Record any deviation from SPEC.md here (date, workstream, decision, why).
 - **Password reset hint**: Settings → Admin password mentions `python run.py --reset-password`; backend A/F should provide that flag (or update the text).
 - **Mock layer** (`VITE_USE_MOCK=1`, `npm run dev:mock`): in-browser port of SPEC §4 (capacity, FS/SS+lag, sequential children, pinned conflicts, allocation, critical path approximation, rollups, burn-up). State persists in localStorage (`pf-mock-db-v1`); mock admin password is `admin`. Not bundled in production builds unless the flag is set.
 - **Routing**: features export `routes: RouteObject[]` from `features/<name>/routes.tsx`; breadcrumbs come from `handle.crumb` (string or `(params) => string`), with `useCrumb(label)` to show a runtime name. Team workload stub lives at `/reports/workload` (E). Task deep links use `/projects/:id?task=:taskId` (C).
-- **`frontend/dist` is git-ignored** on this branch; workstream F removes the ignore line when committing the build.
+- **`frontend/dist`** was git-ignored on this branch; workstream F removed the ignore line and commits the build.
 
 ## 2026-12-10 — Workstream C (dashboard, projects, gantt, tasks)
 

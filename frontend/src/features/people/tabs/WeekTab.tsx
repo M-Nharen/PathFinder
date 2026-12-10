@@ -112,7 +112,7 @@ export function WeekTab({ personId }: { personId: ID }) {
                 <div className="flex items-center gap-2 border-b border-border/40 px-4 py-2 text-sm text-muted"><Handshake className="h-4 w-4" />Lent out</div>
                 {days.map((d) => (
                   <div key={d.date} className={cn('flex flex-col items-center justify-center gap-0.5 border-b border-l border-border/40 p-1.5', shade(d))}>
-                    {d.loans.map((l, i) => (
+                    {!d.weekly_off && !d.holiday && d.loans.map((l, i) => (
                       <Tooltip key={i} content={`Lent to ${l.destination}`}>
                         <span className="w-full truncate rounded-md bg-info/15 px-1.5 py-1 text-center text-[0.7rem] font-medium text-info">{Math.round(l.allocation_pct)}% · {l.destination}</span>
                       </Tooltip>

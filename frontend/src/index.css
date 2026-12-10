@@ -174,3 +174,7 @@ body {
   .pf-card { box-shadow: none !important; break-inside: avoid; }
   main { padding: 0 !important; overflow: visible !important; }
 }
+
+/* logo route animation */
+@keyframes pf-route { to { stroke-dashoffset: -12; } }
+.pf-route-anim { animation: pf-route 1.2s linear infinite; }

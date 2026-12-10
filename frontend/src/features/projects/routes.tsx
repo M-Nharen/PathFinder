@@ -1,17 +1,21 @@
 import type { RouteObject } from 'react-router-dom';
-import { FeaturePlaceholder } from '@/components/FeaturePlaceholder';
 import type { RouteHandle } from '@/layout/routeHandle';
+import { ProjectPage } from './ProjectPage';
+import { ProjectsPage } from './ProjectsPage';
 
-/** Workstream C fills this in (SPEC §6 screen 2). Project page tabs: plan | timeline | board | report. */
+/**
+ * SPEC §6 screens 2–3. Project page tabs live under `/projects/:id/{plan|timeline|board|report}`;
+ * `?task=<id>` opens the task drawer on any tab.
+ */
 export const routes: RouteObject[] = [
   {
     path: 'projects',
     handle: { crumb: 'Projects' } satisfies RouteHandle,
     children: [
-      { index: true, element: <FeaturePlaceholder title="Projects" description="All projects with progress and health." owner="C" /> },
+      { index: true, element: <ProjectsPage /> },
       {
         path: ':projectId/*',
-        element: <FeaturePlaceholder title="Project" description="Plan · Timeline · Board · Report" owner="C" />,
+        element: <ProjectPage />,
         handle: { crumb: (p) => `Project #${p.projectId}` } satisfies RouteHandle,
       },
     ],

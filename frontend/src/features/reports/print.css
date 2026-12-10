@@ -1,0 +1,57 @@
+/*
+ * Report print stylesheet (workstream E) — clean A4 portrait PDF via the browser.
+ * The global print rules in src/index.css already switch the palette to light,
+ * hide `.no-print` (sidebar, topbar) and remove card shadows; this adds report layout.
+ */
+
+/* While preparing to print, narrow the report to the A4 content width (210mm − 2×14mm)
+   so ECharts resizes its SVG to the page before the print snapshot. */
+html.pf-printing .pf-report { width: 182mm; max-width: 182mm; }
+html.pf-printing .pf-report [class*='grid-cols-']:not(.pf-report-kpis) { grid-template-columns: minmax(0, 1fr) !important; }
+html.pf-printing .pf-report [class*='col-span-'] { grid-column: auto !important; }
+
+html.pf-printing .pf-workload-page .pf-report { width: 269mm; max-width: 269mm; }
+
+@page pf-landscape { size: A4 landscape; margin: 12mm; }
+
+@media print {
+  @page { size: A4 portrait; margin: 14mm 14mm 16mm; }
+
+  :root, [data-theme] { color-scheme: light !important; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff !important; }
+  .pf-report-pageheader { display: none !important; }
+  body { font-size: 10.5pt; }
+
+  /* Strip page chrome around the report */
+  #main > div, .pf-report-page { padding: 0 !important; max-width: none !important; }
+  .pf-report { width: 100% !important; max-width: 100% !important; }
+  .pf-print-only { display: flex !important; }
+
+  /* Flatten responsive grids: KPIs in one row, sections stacked */
+  .pf-report .pf-report-kpis { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; }
+  .pf-report .pf-report-kpis .pf-card { padding: 8px 10px !important; }
+  .pf-report .pf-report-kpis .pf-card > div:nth-child(2) { font-size: 15pt !important; }
+  .pf-report [class*='grid-cols-']:not(.pf-report-kpis) { grid-template-columns: minmax(0, 1fr) !important; }
+  .pf-report [class*='col-span-'] { grid-column: auto !important; }
+  .pf-workload-page .pf-report-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+
+  .pf-report .pf-card { border: 1px solid rgb(210 215 225) !important; border-radius: 8px !important; padding: 12px !important; }
+  .pf-report-section { break-inside: avoid; page-break-inside: avoid; margin-top: 10px !important; }
+  .pf-report-section table { font-size: 9pt; }
+  .pf-report-section tr { break-inside: avoid; }
+  .pf-report h3 { font-size: 11pt; }
+
+  /* Chart text uses ink colours on paper whatever the screen theme was */
+  .pf-report-chart svg text { fill: rgb(60 70 90) !important; }
+  .pf-report-chart svg { max-width: 100%; }
+
+  /* Interactive affordances have no meaning on paper */
+  .pf-report a { color: inherit !important; text-decoration: none !important; }
+  .pf-report button[aria-sort], .pf-report th button svg { display: none !important; }
+
+  /* Team workload prints on landscape pages, grid scaled to fit the width */
+  .pf-workload-page { page: pf-landscape; }
+  .pf-workload { overflow: visible !important; }
+  .pf-workload > [role='grid'] { zoom: var(--wl-print-zoom, 1); }
+  .pf-workload [role='tooltip'] { display: none !important; }
+}

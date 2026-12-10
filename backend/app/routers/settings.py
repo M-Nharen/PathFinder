@@ -18,12 +18,13 @@ from ..views import today
 router = APIRouter(prefix="/settings", tags=["settings"], dependencies=[Depends(admin_for_writes)])
 
 DEFAULT_SETTINGS: dict[str, Any] = {
-    "theme": "midnight",
     "accent_override": None,
     "density": "comfortable",
     "font_scale": 100,
     "reduce_motion": False,
-    "week_start": 0,  # Mon=0
+    "theme_default": "midnight",
+    "week_start": 1,  # UI convention (date-fns weekStartsOn): 0 = Sunday, 1 = Monday
+    "default_weekly_off": [5, 6],  # Mon=0; used for people without a calendar group and unassigned tasks
     "date_format": "yyyy-MM-dd",
     "hours_per_day": 8,
     "company_name": "PathFinder",
@@ -57,6 +58,11 @@ def put_settings(body: dict[str, Any] = Body(...), db: Session = Depends(get_db)
         else:
             row.value = value
     db.commit()
+    if "default_weekly_off" in body:
+        from ..views import reschedule
+
+        reschedule(db)
+        db.commit()
     return read_settings(db)
 
 

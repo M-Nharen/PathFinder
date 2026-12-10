@@ -58,7 +58,9 @@ class Calendar:
         group_holidays: dict[int, dict[date, str]] | None = None,
         leaves: dict[int, list[_LeaveSpan]] | None = None,
         loans: dict[int, list[_LoanSpan]] | None = None,
+        default_weekly_off: Iterable[int] | None = None,
     ) -> None:
+        self.default_weekly_off = frozenset(default_weekly_off) if default_weekly_off is not None else DEFAULT_WEEKLY_OFF
         self.person_groups = person_groups or {}
         self.group_weekly_off = {g: frozenset(v or []) for g, v in (group_weekly_off or {}).items()}
         self.group_holidays = group_holidays or {}
@@ -85,7 +87,12 @@ class Calendar:
         loans: dict[int, list[_LoanSpan]] = defaultdict(list)
         for ln in db.scalars(select(m.Loan)):
             loans[ln.person_id].append(_LoanSpan(ln.start_date, ln.end_date, float(ln.allocation_pct or 0), ln.id))
+        default_off = None
+        row = db.scalars(select(m.Setting).where(m.Setting.key == "default_weekly_off")).first()
+        if row is not None and isinstance(row.value, list) and all(isinstance(x, int) and 0 <= x <= 6 for x in row.value):
+            default_off = row.value
         return cls(
+            default_weekly_off=default_off,
             person_groups=dict(person_groups),
             group_weekly_off=group_weekly_off,
             group_holidays=dict(group_holidays),
@@ -102,10 +109,10 @@ class Calendar:
     def weekly_off(self, person_id: Optional[int]) -> frozenset[int]:
         groups = self.groups_of(person_id)
         if not groups:
-            return DEFAULT_WEEKLY_OFF
+            return self.default_weekly_off
         out: set[int] = set()
         for g in groups:
-            out |= self.group_weekly_off.get(g, DEFAULT_WEEKLY_OFF)
+            out |= self.group_weekly_off.get(g, self.default_weekly_off)
         return frozenset(out)
 
     def is_weekly_off(self, person_id: Optional[int], d: date) -> bool:

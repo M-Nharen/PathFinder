@@ -350,11 +350,22 @@ def test_reports_export_search_settings(admin):
     assert x.status_code == 200 and x.content[:2] == b"PK"
     s = admin.get("/api/search", params={"q": "alp"}).json()
     assert s["tasks"][0]["name"] == "Alpha"
-    assert admin.get("/api/settings").json()["theme"] == "midnight"
-    r = admin.put("/api/settings", json={"theme": "dusk", "company_name": "Acme"})
-    assert r.json()["theme"] == "dusk"
+    st = admin.get("/api/settings").json()
+    assert st["theme_default"] == "midnight" and st["week_start"] == 1 and st["default_weekly_off"] == [5, 6]
+    r = admin.put("/api/settings", json={"theme_default": "dusk", "company_name": "Acme"})
+    assert r.json()["theme_default"] == "dusk"
     assert "_secret_key" not in admin.get("/api/settings").json()
     assert admin.put("/api/settings", json={"_secret_key": "x"}).status_code == 400
+
+
+def test_default_weekly_off_setting_reschedules(admin):
+    p = mk_project(admin, start_date=MON)
+    t = mk_task(admin, p["id"], name="Unassigned", duration_days=6)  # Mon..Mon with Sat/Sun off
+    rows = admin.get(f"/api/projects/{p['id']}/tasks").json()
+    assert rows[0]["computed_end"] == "2026-01-12"
+    admin.put("/api/settings", json={"default_weekly_off": [6]})  # only Sunday off
+    rows = admin.get(f"/api/projects/{p['id']}/tasks").json()
+    assert rows[0]["id"] == t["id"] and rows[0]["computed_end"] == "2026-01-10"
 
 
 def test_seed_demo_loads(admin, db):

@@ -56,3 +56,10 @@ Record any deviation from SPEC.md here (date, workstream, decision, why).
 - **Mock layer** (`VITE_USE_MOCK=1`, `npm run dev:mock`): in-browser port of SPEC §4 (capacity, FS/SS+lag, sequential children, pinned conflicts, allocation, critical path approximation, rollups, burn-up). State persists in localStorage (`pf-mock-db-v1`); mock admin password is `admin`. Not bundled in production builds unless the flag is set.
 - **Routing**: features export `routes: RouteObject[]` from `features/<name>/routes.tsx`; breadcrumbs come from `handle.crumb` (string or `(params) => string`), with `useCrumb(label)` to show a runtime name. Team workload stub lives at `/reports/workload` (E). Task deep links use `/projects/:id?task=:taskId` (C).
 - **`frontend/dist` is git-ignored** on this branch; workstream F removes the ignore line when committing the build.
+
+## 2026-12-10 — Workstream F (integration, `main`)
+
+- **Settings keys aligned with the UI**: `week_start` uses the UI convention (date-fns `weekStartsOn`: 0 = Sunday, 1 = Monday; default 1). The backend default was `0` meaning Monday, which made date pickers start on Sunday. `theme` default key renamed to `theme_default` (what the UI reads/writes).
+- **`default_weekly_off` is now honoured by the scheduler**: it is the weekly-off for people without a calendar group and for unassigned tasks (SPEC §4 said Sat/Sun; Sat/Sun is still the default). Changing it reschedules every project.
+- **Dashboard greeting**: 05–12 morning, 12–17 afternoon, otherwise evening (local browser time), refreshed every minute.
+- **Gantt initial scroll**: opens (and re-centres on zoom change) so both today and the start of the earliest unfinished leaf task are in view; if they can't both fit, today wins. The *Today* button still just centres on today.

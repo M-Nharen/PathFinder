@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Activity, AlertTriangle, ArrowRight, CalendarCheck2, FolderKanban, Gauge, Palmtree, Plus, Target } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { leaveApi, progressApi, qk, workloadApi } from '@/api';
 import type { Leave, Person } from '@/api/types';
@@ -19,9 +19,22 @@ import { ProjectCard } from '../projects/ProjectCard';
 import { ProjectFormModal } from '../projects/ProjectFormModal';
 import { normalizeWeek, normalizeWorkload } from './normalize';
 
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+/** Greeting for the user's local time: 5–12 morning, 12–17 afternoon, otherwise evening. */
+function greeting(d: Date = new Date()) {
+  const h = d.getHours();
+  if (h >= 5 && h < 12) return 'Good morning';
+  if (h >= 12 && h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+/** Re-render periodically so a dashboard left open overnight doesn't keep a stale greeting. */
+function useGreeting() {
+  const [text, setText] = useState(() => greeting());
+  useEffect(() => {
+    const t = window.setInterval(() => setText(greeting()), 60_000);
+    return () => window.clearInterval(t);
+  }, []);
+  return text;
 }
 
 export function DashboardPage() {
@@ -31,6 +44,7 @@ export function DashboardPage() {
   const { personById, leaveTypeById } = useLookups();
   const projectsQ = useProjects();
   const [creating, setCreating] = useState(false);
+  const hello = useGreeting();
 
   const today = todayISO();
   const week = mondayOf(today);
@@ -81,7 +95,7 @@ export function DashboardPage() {
     <Page>
       <PageHeader
         eyebrow={fromISO(today).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-        title={`${greeting()}${company ? ` · ${company}` : ''}`}
+        title={`${hello}${company ? ` · ${company}` : ''}`}
         docTitle="Dashboard"
         description="Where every project stands, what's due this week and who needs a hand."
         actions={can('create') && <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>New project</Button>}

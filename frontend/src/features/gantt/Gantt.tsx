@@ -120,8 +120,38 @@ export function Gantt({
     const x = scale.x(today) - el.clientWidth / 3;
     el.scrollTo({ left: Math.max(0, x), behavior: smooth ? 'smooth' : 'auto' });
   }, [scale, today]);
-  // initial + on zoom change: keep today in view
-  useEffect(() => { scrollToToday(false); }, [zoom]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Earliest-starting unfinished leaf: the initial view should show it together with today. */
+  const firstOpen = useMemo(() => {
+    let best: { i: number; start: ISODate } | null = null;
+    rows.forEach((r, i) => {
+      if (r.isSummary || !r.start || r.status === 'done' || (r.percent ?? 0) >= 100) return;
+      if (!best || r.start < best.start) best = { i, start: r.start };
+    });
+    return best as { i: number; start: ISODate } | null;
+  }, [rows]);
+
+  /** Scroll so today and the earliest unfinished task are both visible (today wins if they don't fit). */
+  const scrollToFocus = useCallback(() => {
+    const el = right.current;
+    if (!el) return;
+    const m = 48;
+    const w = el.clientWidth;
+    const tx = scale.x(today);
+    let leftX = tx - w / 3;
+    if (firstOpen) {
+      const ux = scale.x(firstOpen.start);
+      const lo = Math.min(tx, ux);
+      const hi = Math.max(tx, ux);
+      if (hi - lo + 2 * m <= w) leftX = Math.max(Math.min(lo - m, tx - w / 3), hi + m - w);
+      else leftX = ux < tx ? tx - w + 2 * m : tx - m;
+      const y = firstOpen.i * ROW_H;
+      const visibleH = el.clientHeight - HEADER_H;
+      if (y < el.scrollTop || y + ROW_H > el.scrollTop + visibleH) el.scrollTop = Math.max(0, y - 2 * ROW_H);
+    }
+    el.scrollTo({ left: Math.max(0, leftX), behavior: 'auto' });
+  }, [scale, today, firstOpen]);
+  // initial + on zoom change: show today and the earliest unfinished task
+  useEffect(() => { scrollToFocus(); }, [zoom]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (scrollToTodaySignal) scrollToToday(true); }, [scrollToTodaySignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const first = Math.max(0, Math.floor((view.top - HEADER_H) / ROW_H) - OVERSCAN);

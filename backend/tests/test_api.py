@@ -436,3 +436,16 @@ def test_serves_frontend_spa(tmp_path, monkeypatch, db):
         assert c.get("/favicon.svg").text == "<svg/>"
         assert c.get("/api/nope").status_code == 404
         assert c.get("/api/health").json() == {"ok": True}
+
+
+def test_null_free_text_fields_accepted(admin):
+    """The UI sends `null` for empty optional text fields."""
+    p = mk_project(admin, description=None)
+    assert p["description"] == ""
+    t = mk_task(admin, p["id"], description=None, duration_days=1)
+    r = admin.patch(f"/api/tasks/{t['id']}", json={"description": None})
+    assert r.status_code == 200 and r.json()["description"] == ""
+    r = admin.post("/api/people", json={"employee_no": "N1", "name": "Nil", "role_title": None})
+    assert r.status_code == 201, r.text
+    r = admin.patch(f"/api/projects/{p['id']}", json={"description": None})
+    assert r.status_code == 200 and r.json()["description"] == ""

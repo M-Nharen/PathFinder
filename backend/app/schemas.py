@@ -17,6 +17,20 @@ class ORM(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+_BLANK_IF_NULL = ("description", "role_title", "reason", "note")
+
+
+class In(BaseModel):
+    """Request body base: JSON null for a free-text field stored as NOT NULL means "empty"."""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _null_text_to_blank(cls, data: Any) -> Any:
+        if isinstance(data, dict) and any(data.get(k, "") is None for k in _BLANK_IF_NULL):
+            data = {**data, **{k: "" for k in _BLANK_IF_NULL if k in data and data[k] is None}}
+        return data
+
+
 class Timestamps(ORM):
     id: int
     created_at: Optional[datetime] = None
@@ -39,7 +53,7 @@ class ChangePasswordIn(BaseModel):
 
 
 # --------------------------------------------------------------- projects
-class ProjectBase(BaseModel):
+class ProjectBase(In):
     name: str = Field(min_length=1, max_length=200)
     code: str = Field(default="", max_length=20)
     description: str = ""
@@ -53,7 +67,7 @@ class ProjectCreate(ProjectBase):
     pass
 
 
-class ProjectUpdate(BaseModel):
+class ProjectUpdate(In):
     name: Optional[str] = Field(default=None, min_length=1, max_length=200)
     code: Optional[str] = Field(default=None, max_length=20)
     description: Optional[str] = None
@@ -93,7 +107,7 @@ class ProjectOut(Timestamps):
 
 
 # ------------------------------------------------------------------ tasks
-class TaskCreate(BaseModel):
+class TaskCreate(In):
     project_id: int
     parent_id: Optional[int] = None
     name: str = Field(min_length=1, max_length=300)
@@ -112,7 +126,7 @@ class TaskCreate(BaseModel):
     color: Optional[str] = None
 
 
-class TaskUpdate(BaseModel):
+class TaskUpdate(In):
     name: Optional[str] = Field(default=None, min_length=1, max_length=300)
     description: Optional[str] = None
     assignee_id: Optional[int] = None
@@ -201,7 +215,7 @@ class GanttOut(BaseModel):
 
 
 # ------------------------------------------------------------------ people
-class PersonCreate(BaseModel):
+class PersonCreate(In):
     employee_no: str = Field(min_length=1, max_length=50)
     name: str = Field(min_length=1, max_length=200)
     email: Optional[str] = None
@@ -212,7 +226,7 @@ class PersonCreate(BaseModel):
     group_ids: Optional[list[int]] = None
 
 
-class PersonUpdate(BaseModel):
+class PersonUpdate(In):
     employee_no: Optional[str] = Field(default=None, min_length=1, max_length=50)
     name: Optional[str] = Field(default=None, min_length=1, max_length=200)
     email: Optional[str] = None
@@ -332,7 +346,7 @@ class WorkloadOut(BaseModel):
 
 
 # ------------------------------------------------------------------ groups
-class GroupCreate(BaseModel):
+class GroupCreate(In):
     name: str = Field(min_length=1, max_length=200)
     color: str = "#A78BFA"
     description: str = ""
@@ -346,7 +360,7 @@ class GroupCreate(BaseModel):
         return sorted(set(v))
 
 
-class GroupUpdate(BaseModel):
+class GroupUpdate(In):
     name: Optional[str] = Field(default=None, min_length=1, max_length=200)
     color: Optional[str] = None
     description: Optional[str] = None
@@ -406,7 +420,7 @@ class LeaveTypeOut(Timestamps):
     paid: bool
 
 
-class LeaveCreate(BaseModel):
+class LeaveCreate(In):
     person_id: int
     leave_type_id: int
     start_date: Date
@@ -423,7 +437,7 @@ class LeaveCreate(BaseModel):
         return self
 
 
-class LeaveUpdate(BaseModel):
+class LeaveUpdate(In):
     person_id: Optional[int] = None
     leave_type_id: Optional[int] = None
     start_date: Optional[Date] = None
@@ -457,7 +471,7 @@ class LeaveQuotaOut(Timestamps):
 
 
 # ------------------------------------------------------------------- loans
-class LoanCreate(BaseModel):
+class LoanCreate(In):
     person_id: int
     start_date: Date
     end_date: Date
@@ -475,7 +489,7 @@ class LoanCreate(BaseModel):
         return self
 
 
-class LoanUpdate(BaseModel):
+class LoanUpdate(In):
     person_id: Optional[int] = None
     start_date: Optional[Date] = None
     end_date: Optional[Date] = None
@@ -486,7 +500,7 @@ class LoanUpdate(BaseModel):
 
 
 # ---------------------------------------------------------------- progress
-class ProgressEntry(BaseModel):
+class ProgressEntry(In):
     task_id: int
     week_start: Date
     percent_complete: Optional[float] = Field(default=None, ge=0, le=100)

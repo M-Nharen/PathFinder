@@ -1,12 +1,8 @@
 import type { RouteObject } from 'react-router-dom';
-import { FeaturePlaceholder } from '@/components/FeaturePlaceholder';
 import type { RouteHandle } from '@/layout/routeHandle';
+import { CalendarsPage } from './CalendarsPage';
 
-/** Workstream D fills this in (SPEC §6 screen 6). */
+/** Workstream D — SPEC §6 screen 6. */
 export const routes: RouteObject[] = [
-  {
-    path: 'calendars',
-    element: <FeaturePlaceholder title="Calendars" description="Calendar groups, holidays, weekly-off days and members." owner="D" />,
-    handle: { crumb: 'Calendars' } satisfies RouteHandle,
-  },
+  { path: 'calendars', element: <CalendarsPage />, handle: { crumb: 'Calendars' } satisfies RouteHandle },
 ];

@@ -33,6 +33,7 @@ export function PlanTab({ project, rows, loading, personById, people, onOpenTask
   const [drag, setDrag] = useState<{ id: ID; over: ID | null; pos: DropPosition | null } | null>(null);
   const [newName, setNewName] = useState('');
   const newRef = useRef<HTMLInputElement>(null);
+  const clickTimer = useRef<number | null>(null);
 
   const ordered = useMemo(() => orderTree(rows ?? []), [rows]);
   const byId = useMemo(() => new Map(ordered.map((r) => [r.id, r])), [ordered]);
@@ -187,7 +188,12 @@ export function PlanTab({ project, rows, loading, personById, people, onOpenTask
                       if (admin && e.altKey && e.shiftKey && e.key === 'ArrowRight') indent(r);
                       if (admin && e.altKey && e.shiftKey && e.key === 'ArrowLeft') outdent(r);
                     }}
-                    onClick={() => onOpenTask(r.id)}
+                    onClick={(e) => {
+                      // a double-click renames inline, so wait a beat before opening the drawer
+                      if (clickTimer.current) window.clearTimeout(clickTimer.current);
+                      if (e.detail > 1) return;
+                      clickTimer.current = window.setTimeout(() => onOpenTask(r.id), admin ? 220 : 0);
+                    }}
                     className={cn(
                       GRID,
                       'group relative h-[var(--row-h)] cursor-pointer border-b border-border/40 text-sm outline-none transition-colors hover:bg-surface-2/50 focus-visible:bg-accent/[0.07] focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent/60',

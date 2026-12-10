@@ -61,5 +61,6 @@ Record any deviation from SPEC.md here (date, workstream, decision, why).
 
 - **Settings keys aligned with the UI**: `week_start` uses the UI convention (date-fns `weekStartsOn`: 0 = Sunday, 1 = Monday; default 1). The backend default was `0` meaning Monday, which made date pickers start on Sunday. `theme` default key renamed to `theme_default` (what the UI reads/writes).
 - **`default_weekly_off` is now honoured by the scheduler**: it is the weekly-off for people without a calendar group and for unassigned tasks (SPEC §4 said Sat/Sun; Sat/Sun is still the default). Changing it reschedules every project.
+- **Default `date_format`** is `d MMM yyyy` (the UI default) instead of `yyyy-MM-dd`; date ranges only drop the first year for that style.
 - **Dashboard greeting**: 05–12 morning, 12–17 afternoon, otherwise evening (local browser time), refreshed every minute.
 - **Gantt initial scroll**: opens (and re-centres on zoom change) so both today and the start of the earliest unfinished leaf task are in view; if they can't both fit, today wins. The *Today* button still just centres on today.

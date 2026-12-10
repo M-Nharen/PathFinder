@@ -25,7 +25,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "theme_default": "midnight",
     "week_start": 1,  # UI convention (date-fns weekStartsOn): 0 = Sunday, 1 = Monday
     "default_weekly_off": [5, 6],  # Mon=0; used for people without a calendar group and unassigned tasks
-    "date_format": "yyyy-MM-dd",
+    "date_format": "d MMM yyyy",
     "hours_per_day": 8,
     "company_name": "PathFinder",
     "company_logo": None,

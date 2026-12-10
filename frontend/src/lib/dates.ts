@@ -73,7 +73,8 @@ export const formatShort = (s: ISODate | null | undefined) => (s ? dfFormat(from
 
 export function formatRange(a: ISODate | null | undefined, b: ISODate | null | undefined): string {
   if (!a && !b) return '—';
-  if (a && b && a.slice(0, 4) === b.slice(0, 4)) return `${formatShort(a)} – ${formatDate(b)}`;
+  // Drop the year from the first date only for the 'd MMM yyyy' style, so numeric formats stay consistent.
+  if (a && b && a.slice(0, 4) === b.slice(0, 4) && currentDateFormat === 'd MMM yyyy') return `${formatShort(a)} – ${formatDate(b)}`;
   return `${formatDate(a)} – ${formatDate(b)}`;
 }
 

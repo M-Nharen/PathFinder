@@ -77,7 +77,13 @@ export function useDeleteProject() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: ID) => projectsApi.remove(id),
-    onSuccess: () => { invalidatePlanning(qc); toast.success('Project deleted'); },
+    onSuccess: (_r, id) => {
+      // Drop the deleted project's cached queries first so the still-mounted page doesn't refetch (404) them.
+      const gone = (k: readonly unknown[]) => (k[0] === 'projects' || (k[0] === 'reports' && k[1] === 'project')) && k[k[0] === 'projects' ? 1 : 2] === id;
+      qc.removeQueries({ predicate: (q) => gone(q.queryKey) });
+      qc.invalidateQueries({ predicate: (q) => !gone(q.queryKey) && ['projects', 'tasks', 'reports', 'progress', 'workload', 'people'].includes(String(q.queryKey[0])) });
+      toast.success('Project deleted');
+    },
     onError: (e) => toast.fromError(e),
   });
 }

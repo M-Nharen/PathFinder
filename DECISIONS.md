@@ -57,6 +57,77 @@ Record any deviation from SPEC.md here (date, workstream, decision, why).
 - **Routing**: features export `routes: RouteObject[]` from `features/<name>/routes.tsx`; breadcrumbs come from `handle.crumb` (string or `(params) => string`), with `useCrumb(label)` to show a runtime name. Team workload stub lives at `/reports/workload` (E). Task deep links use `/projects/:id?task=:taskId` (C).
 - **`frontend/dist` is git-ignored** on this branch; workstream F removes the ignore line when committing the build.
 
+## 2026-12-10 — Workstream C (dashboard, projects, gantt, tasks)
+
+**Routing**
+- Project tabs are path segments: `/projects/:id` (Plan), `/projects/:id/timeline`, `/projects/:id/board`, `/projects/:id/report`.
+  `?task=<id>` opens the task drawer on any tab (matches B's command-palette deep links).
+- The Gantt has no route of its own; `features/gantt/index.ts` exports a reusable `<Gantt>` (generic `GanttRow[]` input)
+  so the person page (D) can render a personal cross-project timeline with it.
+
+**API shape tolerance** (backend A vs `api/types.ts` / mock from B — not changed here, F should reconcile)
+- `Project`: backend sends `people_ids` and `next_milestone.id`; types/mock use `member_ids` and `next_milestone.task_id`.
+  `viewProject()` in `projects/hooks.ts` reads both.
+- `/workload`: backend returns `people[].days` as a `{date: cell}` map, types say an array aligned with `dates`.
+  `/progress/week`: backend returns `tasks[]` with `percent`/`computed_*`/`effective_assignee_id`; types say `rows[]`
+  with `current_percent`/`start`/`end`/`assignee_id`. `dashboard/normalize.ts` accepts both.
+- `/reports/project/{id}`: backend's shape is flatter than `ProjectReport` (`start`/`end` at top level, extra
+  `leave_impact`/`loan_impact`). The Report tab reads fields defensively. The dashboard computes portfolio KPIs from
+  `/projects` instead of `/reports/portfolio` (whose backend shape also differs from types.ts).
+
+**Behaviour**
+- Parent tasks show a status derived from their rolled-up % (done at 100, in progress > 0), since the backend does
+  not roll up `status`; their status cell is read-only.
+- Gantt drag semantics (admin only): **move** pins the start (`pinned_start`) and lets effort compute the end; if the task
+  already had a `pinned_end` (or is a milestone) that is shifted too. **Resize** pins both ends. Clearing pins is done
+  in the task drawer (date pickers are clearable). Summary bars are not draggable.
+- Drag-to-link: hover a bar, drag its **right** handle onto another row for FS, the **left** handle for SS (lag 0;
+  edit lag later in the drawer). Clicking an arrow offers to delete it. Cycles are rejected by the API and toasted.
+- Plan tree: drop on the top/bottom quarter of a row = before/after (same parent), middle = nest inside. Keyboard
+  alternatives: row menu (Indent/Outdent/Move up/down) and Alt+Shift+←/→. Double-click (or F2) renames inline;
+  single click opens the drawer after a short delay so double-click can win.
+- Gantt shading uses Sat/Sun as weekly-off and shades every holiday returned by `/projects/{id}/gantt` (any group),
+  since a project spans several calendars.
+
+## 2026-12-10 — Workstream E (reports & team workload)
+
+- **Report payloads are normalised locally (`data.ts`).** The merged backend (A) returns
+  flatter, richer report shapes than `src/api/types.ts` describes (which the mock
+  implements): `/reports/project/{id}` is flat (`project_id, name, …`) with `wbs`, `path`,
+  `assignee_name`, `leave_impact[]`, `loan_impact[]`, `forecast_slip_days`;
+  `/reports/portfolio` is `{as_of, kpis, projects[], overloaded_people[]}`; `/workload`
+  returns `start/end` and per-person `days` as a `{date: cell}` map. Rather than change the
+  shared API module (owned by B), `normalizeProjectReport / normalizePortfolio /
+  normalizeWorkload` accept **both** the real and the mock shape (unit-tested in
+  `data.test.ts`). F may later align `types.ts` with the backend and simplify these.
+- Requests go through `http` from `@/api/client` (so mock mode still works); the
+  `/workload` call passes the backend's optional `group_id` / `project_id` filters, which
+  `workloadApi.get` does not expose. The group filter is also applied client-side
+  (members of the group), since the mock ignores it; the mock ignores the project filter.
+- **Routes**: `/reports` (portfolio), `/reports/workload` (team heatmap, SPEC §6.5),
+  `/reports/:projectId` (project report). Workload filters live in the URL
+  (`?from=&span=2w|4w|8w|13w&group=&project=`).
+- **Project page "Report" tab** (C): import `ProjectReportView` from `@/features/reports`
+  and render `<ProjectReportView projectId={id} />`. `index.ts` also exports the charts,
+  the heatmap and the data hooks.
+- **Charts** use the existing `EChart` wrapper and `useChartTheme()` so they recolour per
+  theme. Actual = accent, planned = muted dashed / tick; status colours (success / warning /
+  danger) are used only for health and overload, always with a text label or "!" glyph.
+  ECharts' SVG renderer does not parse `rgb(r g b / a)`, so alpha colours are converted to
+  `rgba()` in `charts.tsx`.
+- **Heatmap** is HTML/CSS (not ECharts) for sticky name column, keyboard focus per cell and
+  per-cell hover cards. Colour = allocated ÷ capacity (single-hue accent ramp; "Free" mode
+  uses the success ramp for unallocated capacity); overload = danger + "!"; days with no
+  capacity are hatched; a dot marks reduced capacity (half-day leave / loan). Day width
+  adapts to the container (12–48 px) and scrolls beyond that.
+- **PDF = browser print** (SPEC §1). `print.css` lays reports out for A4 portrait and the
+  team workload for A4 landscape (named `@page`). "Print / PDF" first adds
+  `html.pf-printing` (also added on `beforeprint`), narrowing the report to the A4 content
+  width so ECharts resizes before the snapshot; it forces `color-scheme: light` so dark
+  themes don't paint the page margins. Page headers are swapped for a print-only title block.
+- **Excel**: "Export Excel" downloads `GET /reports/project/{id}/export.xlsx` via
+  `reportsApi.exportXlsx` (the mock returns CSV content).
+
 ## 2026-12-10 — Workstream F (integration, `main`)
 
 - **Settings keys aligned with the UI**: `week_start` uses the UI convention (date-fns `weekStartsOn`: 0 = Sunday, 1 = Monday; default 1). The backend default was `0` meaning Monday, which made date pickers start on Sunday. `theme` default key renamed to `theme_default` (what the UI reads/writes).
@@ -64,3 +135,7 @@ Record any deviation from SPEC.md here (date, workstream, decision, why).
 - **Default `date_format`** is `d MMM yyyy` (the UI default) instead of `yyyy-MM-dd`; date ranges only drop the first year for that style.
 - **Dashboard greeting**: 05–12 morning, 12–17 afternoon, otherwise evening (local browser time), refreshed every minute.
 - **Gantt initial scroll**: opens (and re-centres on zoom change) so both today and the start of the earliest unfinished leaf task are in view; if they can't both fit, today wins. The *Today* button still just centres on today.
+- **Project page Report tab** now embeds workstream E's full `ProjectReportView` (KPIs, burn-up, phases, people, late/at-risk, milestones, leave & loan impact, Print/PDF + Excel) instead of C's smaller duplicate.
+- **API shapes**: `src/api/types.ts` documents the mock's shapes; where the real backend differs (`/progress/week`, `/workload`, `/reports/*`, `/people/{id}/summary`, project `people_ids`/`next_milestone.id`) the features normalise both (`dashboard/normalize.ts`, `people/shared/normalize.ts`, `reports/data.ts`, `projects/hooks.ts#viewProject`). Verified against the live backend screen by screen.
+- Feature-local `DECISIONS.md` files (C, E) were folded into this file.
+

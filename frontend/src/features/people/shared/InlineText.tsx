@@ -20,22 +20,29 @@ export function InlineText({ value, onSave, editable, className, inputClassName,
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  // Enter disables the input while saving, which fires blur → guard against a second save.
+  const inFlight = useRef(false);
 
   useEffect(() => { if (!editing) setDraft(value); }, [value, editing]);
   useEffect(() => { if (editing) input.current?.select(); }, [editing]);
 
   const commit = async () => {
+    if (inFlight.current) return;
     const next = draft.trim();
     if (!next || next === value) { setEditing(false); setDraft(value); return; }
+    inFlight.current = true;
     setSaving(true);
+    let failed = false;
     try {
       await onSave(next);
       setEditing(false);
     } catch {
-      input.current?.focus();
+      failed = true;
     } finally {
       setSaving(false);
+      inFlight.current = false;
     }
+    if (failed) setTimeout(() => input.current?.focus(), 0);
   };
 
   if (!editable) return <span className={cn(mono && 'font-mono', className)}>{value}</span>;

@@ -21,7 +21,7 @@ import { BoardTab } from './BoardTab';
 import { invalidatePlanning, useDeleteProject, useGanttData, useProject, useProjectTasks } from './hooks';
 import { PlanTab } from './PlanTab';
 import { ProjectFormModal } from './ProjectFormModal';
-import { ReportTab } from './ReportTab';
+import { ProjectReportView } from '../reports';
 
 type Tab = 'plan' | 'timeline' | 'board' | 'report';
 const TABS: Tab[] = ['plan', 'timeline', 'board', 'report'];
@@ -145,7 +145,7 @@ export function ProjectPage() {
       ) : tab === 'board' ? (
         <BoardTab project={project} rows={rows} loading={tasksQ.isLoading} personById={personById} onOpenTask={openTask} />
       ) : (
-        <ReportTab project={project} onOpenTask={openTask} />
+        <ProjectReportView projectId={project.id} />
       )}
 
       <TaskDrawer

@@ -113,6 +113,12 @@ export function CommandPalette() {
   );
   const res = search.data;
   const hasResults = !!res && (res.projects.length || res.tasks.length || res.people.length);
+  // Keep the highlight on the first item whenever the result set changes.
+  const firstValue = hasResults
+    ? res!.projects[0] ? `project-${res!.projects[0].id}` : res!.tasks[0] ? `task-${res!.tasks[0].id}` : `person-${res!.people[0].id}`
+    : navItems[0] ? `nav-${navItems[0].to}` : actions[0] ? `action-${actions[0].id}` : themes[0] ? `theme-${themes[0].id}` : '';
+  const [selected, setSelected] = useState('');
+  useEffect(() => { setSelected(firstValue); }, [firstValue]);
 
   return createPortal(
     <AnimatePresence>
@@ -129,6 +135,8 @@ export function CommandPalette() {
             <Command
               label="Command palette"
               shouldFilter={false}
+              value={selected}
+              onValueChange={setSelected}
               loop
               onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setPalette(false); } }}
             >

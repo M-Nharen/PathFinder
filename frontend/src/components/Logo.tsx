@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { cn } from '@/lib/cn';
 
 /**
  * PathFinder mark: a compass needle whose tail becomes a dotted route ending in a
@@ -8,7 +7,7 @@ import { cn } from '@/lib/cn';
 export function LogoMark({ className, animated = false, title = 'PathFinder' }: { className?: string; animated?: boolean; title?: string }) {
   const id = useId();
   return (
-    <svg viewBox="0 0 64 64" fill="none" className={cn('h-8 w-8', className)} role="img" aria-labelledby={id}>
+    <svg viewBox="0 0 64 64" fill="none" className={className ?? 'h-8 w-8'} role="img" aria-labelledby={id}>
       <title id={id}>{title}</title>
       <circle cx="32" cy="32" r="27" stroke="currentColor" strokeOpacity="0.22" strokeWidth="2.5" />
       <path d="M14 32h3M47 32h3M32 14v3M32 47v3" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" strokeLinecap="round" />
@@ -31,8 +30,8 @@ export function LogoMark({ className, animated = false, title = 'PathFinder' }: 
 
 export function LogoWordmark({ className, markClassName }: { className?: string; markClassName?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <LogoMark className={markClassName} />
+    <span className={['inline-flex items-center gap-2.5', className].filter(Boolean).join(' ')}>
+      <LogoMark className={markClassName ?? 'h-8 w-8'} />
       <span className="text-[1.0625rem] font-bold tracking-[-0.02em] text-text">
         Path<span className="text-accent">Finder</span>
       </span>

@@ -1,17 +1,18 @@
 import type { RouteObject } from 'react-router-dom';
-import { FeaturePlaceholder } from '@/components/FeaturePlaceholder';
 import type { RouteHandle } from '@/layout/routeHandle';
+import { PeopleListPage } from './PeopleListPage';
+import { PersonPage } from './PersonPage';
 
-/** Workstream D fills this in (SPEC §6 screen 4). */
+/** Workstream D — SPEC §6 screen 4: People list + Person page. */
 export const routes: RouteObject[] = [
   {
     path: 'people',
     handle: { crumb: 'People' } satisfies RouteHandle,
     children: [
-      { index: true, element: <FeaturePlaceholder title="People" description="Everyone, their groups, capacity and current work." owner="D" /> },
+      { index: true, element: <PeopleListPage /> },
       {
         path: ':personId/*',
-        element: <FeaturePlaceholder title="Person" description="Week · Timeline · Workload · Leave · Loans" owner="D" />,
+        element: <PersonPage />,
         handle: { crumb: (p) => `Person #${p.personId}` } satisfies RouteHandle,
       },
     ],

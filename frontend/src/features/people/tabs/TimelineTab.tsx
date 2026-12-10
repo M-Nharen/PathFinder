@@ -86,7 +86,7 @@ export function TimelineTab({ personId }: { personId: ID }) {
             {/* background: weekends + today */}
             <div className="pointer-events-none absolute inset-y-0 right-0" style={{ left: '15rem' }}>
               {days.map((d, i) => (d.weekly_off || d.holiday) && (
-                <div key={d.date} className={cn('absolute inset-y-0', d.holiday ? 'bg-holiday/10' : 'bg-weekend/30')} style={{ left: `${(i / total) * 100}%`, width: `${100 / total}%` }} />
+                <div key={d.date} className={cn('absolute inset-y-0', d.holiday ? 'bg-holiday/10' : 'bg-weekend')} style={{ left: `${(i / total) * 100}%`, width: `${100 / total}%` }} />
               ))}
               {days.map((d, i) => d.leave && (
                 <div key={`l${d.date}`} className="absolute inset-y-0 bg-warning/10" style={{ left: `${(i / total) * 100}%`, width: `${(d.leave.half_day === 'none' ? 1 : 0.5) * 100 / total}%` }} />

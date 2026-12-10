@@ -11,7 +11,7 @@ import { isOverloaded, loadTone, scheduleDays, type DayN } from '../shared/norma
 type Range = 'next' | 'around' | 'past';
 
 const TONE_CLASS: Record<ReturnType<typeof loadTone>, string> = {
-  off: 'bg-weekend/50',
+  off: 'bg-weekend',
   empty: 'bg-surface-2',
   light: 'bg-accent/25',
   ok: 'bg-accent/55',

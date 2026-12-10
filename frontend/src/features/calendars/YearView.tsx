@@ -48,7 +48,7 @@ export const YearView = memo(function YearView({ year, weeklyOff, holidays, colo
                     onClick={(e) => onDay?.(d, e.currentTarget)}
                     className={cn(
                       'relative flex h-7 items-center justify-center rounded-md text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70',
-                      h ? 'font-semibold text-white' : off ? 'bg-weekend/60 text-muted/70' : 'text-text',
+                      h ? 'font-semibold text-white' : off ? 'bg-weekend text-muted/70' : 'text-text',
                       onDay && !h && 'hover:bg-surface-2',
                       onDay && 'cursor-pointer',
                       !onDay && 'cursor-default',

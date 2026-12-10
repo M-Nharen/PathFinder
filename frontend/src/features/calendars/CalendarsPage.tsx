@@ -214,7 +214,7 @@ function GroupDetail({ group, year, setYear, thisYear, people, admin, onDeleted 
                     title={off ? `${w}: off — click to make a working day` : `${w}: working — click to make it a weekly off`}
                     onClick={() => update.mutate({ weekly_off: off ? group.weekly_off.filter((x) => x !== i) : [...group.weekly_off, i].sort() })}
                     className={cn('h-10 w-12 rounded-lg border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:cursor-default',
-                      off ? 'border-border bg-weekend/60 text-muted line-through decoration-muted/50' : 'border-accent/40 bg-accent/15 text-accent', admin && 'hover:-translate-y-px')}
+                      off ? 'border-border bg-weekend text-muted line-through decoration-muted/50' : 'border-accent/40 bg-accent/15 text-accent', admin && 'hover:-translate-y-px')}
                   >
                     {w}
                   </button>

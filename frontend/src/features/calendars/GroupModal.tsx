@@ -23,7 +23,7 @@ export function GroupModal({ open, onClose, onSubmit, saving }: { open: boolean;
               const off = f.weekly_off?.includes(i);
               return (
                 <button key={w} type="button" aria-pressed={off} onClick={() => setF({ ...f, weekly_off: off ? f.weekly_off!.filter((x) => x !== i) : [...(f.weekly_off ?? []), i].sort() })}
-                  className={cn('h-9 w-11 rounded-lg border text-xs font-semibold', off ? 'border-border bg-weekend/60 text-muted' : 'border-accent/40 bg-accent/15 text-accent')}>{w}</button>
+                  className={cn('h-9 w-11 rounded-lg border text-xs font-semibold', off ? 'border-border bg-weekend text-muted' : 'border-accent/40 bg-accent/15 text-accent')}>{w}</button>
               );
             })}
           </div>

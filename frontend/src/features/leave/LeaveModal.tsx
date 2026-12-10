@@ -10,7 +10,7 @@ export function invalidateLeaveRelated(qc: ReturnType<typeof useQueryClient>) {
   for (const k of [['leave'], ['people'], ['workload'], ['projects'], ['reports'], ['progress']]) qc.invalidateQueries({ queryKey: k });
 }
 
-export function LeaveModal({ open, onClose, personId, leave, defaultDate }: {
+export function LeaveModal({ open, onClose, personId, leave, defaultDate, lockPerson = true }: {
   open: boolean;
   onClose: () => void;
   /** Pre-select (and lock) a person. */
@@ -18,6 +18,7 @@ export function LeaveModal({ open, onClose, personId, leave, defaultDate }: {
   /** Edit an existing record. */
   leave?: Leave | null;
   defaultDate?: string;
+  lockPerson?: boolean;
 }) {
   const qc = useQueryClient();
   const { people, leaveTypes, groupById, personById } = useLookups();
@@ -76,7 +77,7 @@ export function LeaveModal({ open, onClose, personId, leave, defaultDate }: {
       <form className="grid grid-cols-2 gap-4" onSubmit={(e) => { e.preventDefault(); if (!invalid) save.mutate(); }}>
         <Field label="Person" required className="col-span-2">
           {(id) => (
-            <Select id={id} value={form.person_id || ''} placeholder="Choose a person" disabled={!!personId && !leave}
+            <Select id={id} value={form.person_id || ''} placeholder="Choose a person" disabled={lockPerson && !!personId && !leave}
               onChange={(v) => set('person_id', Number(v))}
               options={people.filter((p) => p.active || p.id === form.person_id).map((p) => ({ value: p.id, label: `${p.name} · ${p.employee_no}` }))} />
           )}

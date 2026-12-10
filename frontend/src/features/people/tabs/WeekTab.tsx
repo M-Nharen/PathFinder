@@ -34,7 +34,7 @@ export function WeekTab({ personId }: { personId: ID }) {
   const overDays = days.filter(isOverloaded).length;
 
   const shade = (d: DayN) => cn(
-    d.holiday ? 'bg-holiday/10' : d.leave && d.leave.half_day === 'none' ? 'bg-warning/[0.07]' : d.weekly_off ? 'bg-weekend/40' : '',
+    d.holiday ? 'bg-holiday/10' : d.leave && d.leave.half_day === 'none' ? 'bg-warning/[0.07]' : d.weekly_off ? 'bg-weekend' : '',
     d.date === today && 'ring-1 ring-inset ring-accent/40',
   );
 

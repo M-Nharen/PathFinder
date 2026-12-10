@@ -86,3 +86,8 @@ export function relativeDays(s: ISODate | null | undefined, from: ISODate = toda
   if (n === -1) return 'yesterday';
   return n > 0 ? `in ${n} days` : `${-n} days ago`;
 }
+
+let currentWeekStart: 0 | 1 = 1;
+/** UI week start (Settings → week start). 1 = Monday, 0 = Sunday. */
+export const setWeekStart = (w: 0 | 1) => { currentWeekStart = w; };
+export const getWeekStart = () => currentWeekStart;

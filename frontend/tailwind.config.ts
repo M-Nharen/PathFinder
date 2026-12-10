@@ -29,6 +29,7 @@ export default {
         sans: ['"Inter var"', 'Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
+      opacity: { 3: '0.03', 6: '0.06', 8: '0.08', 12: '0.12', 35: '0.35', 55: '0.55', 65: '0.65', 85: '0.85' },
       borderRadius: { xl: '0.875rem', '2xl': '1.125rem' },
       boxShadow: {
         card: '0 1px 0 0 rgb(var(--border) / 0.6), 0 1px 3px rgb(0 0 0 / 0.08)',

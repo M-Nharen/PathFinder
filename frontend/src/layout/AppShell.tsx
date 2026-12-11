@@ -1,6 +1,7 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { ConfirmHost, Spinner, Toaster } from '@/components/ui';
+import { TourRoot } from '@/features/tour';
 import { useSettings } from '@/lib/useSettings';
 import { THEMES, useAppearance, type ThemeChoice } from '@/theme';
 import { CommandPalette } from './CommandPalette';
@@ -51,6 +52,7 @@ export function AppShell() {
       <UnlockModal />
       <ConfirmHost />
       <Toaster />
+      <TourRoot />
       <ScrollRestoration />
     </div>
   );

@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronsLeft, ChevronsRight, Lock, LockOpen, Search } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, GraduationCap, Lock, LockOpen, Search } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { projectsApi, qk, USE_MOCK } from '@/api';
 import { LogoMark } from '@/components/Logo';
 import { Tooltip } from '@/components/ui';
+import { useTour } from '@/features/tour';
 import { useAuthUi, useIsAdmin } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { modKeyLabel } from '@/lib/useHotkey';
@@ -51,6 +52,7 @@ export function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; 
   const { toggleSidebar, setPalette } = useUi();
   const isAdmin = useIsAdmin();
   const openUnlock = useAuthUi((s) => s.openUnlock);
+  const openTutorial = useTour((s) => s.openHub);
   const projects = useQuery({ queryKey: qk.projects, queryFn: projectsApi.list, staleTime: 60_000 });
   const navigate = useNavigate();
   const active = (projects.data ?? []).filter((p) => p.status !== 'archived' && p.status !== 'done').slice(0, 6);
@@ -116,6 +118,20 @@ export function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; 
       </nav>
 
       <div className={cn('space-y-0.5 border-t border-border/60 p-3', collapsed && 'px-2')}>
+        <Tooltip content="Guided tour of every feature" side="right">
+          <button
+            type="button"
+            aria-label="Tutorial"
+            onClick={() => { onNavigate?.(); openTutorial(); }}
+            className={cn(
+              'flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-[0.8125rem] font-medium text-muted transition-colors hover:bg-surface-2/70 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+              collapsed && 'justify-center px-0',
+            )}
+          >
+            <GraduationCap className="h-[1.05rem] w-[1.05rem] shrink-0" />
+            {!collapsed && <span>Tutorial</span>}
+          </button>
+        </Tooltip>
         <NavRow item={NAV_SETTINGS} collapsed={collapsed} onNavigate={onNavigate} />
         <Tooltip content={isAdmin ? 'Admin mode — edits enabled' : 'View-only — click to unlock'} side="right">
           <button

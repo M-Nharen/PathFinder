@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Command } from 'cmdk';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CornerDownLeft, FolderKanban, ListTodo, Lock, LockOpen, Monitor, Moon, PanelLeft, Plus, Search, Sun, User } from 'lucide-react';
+import { CornerDownLeft, FolderKanban, ListTodo, Lock, LockOpen, Monitor, Moon, PanelLeft, Plus, Search, Sun, User, GraduationCap } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -11,6 +11,7 @@ import { useAuthUi, useIsAdmin, useLogout } from '@/lib/auth';
 import { useHotkey } from '@/lib/useHotkey';
 import { THEMES, useAppearance } from '@/theme';
 import { ALL_NAV } from './nav';
+import { useTour } from '@/features/tour';
 import { useUi } from './uiStore';
 
 function useDebounced<T>(v: T, ms = 180) {
@@ -100,6 +101,7 @@ export function CommandPalette() {
       { id: 'new-project', label: 'Create project', icon: <Plus />, run: () => navigate('/projects?new=1'), admin: true },
       { id: 'log-week', label: 'Log this week’s progress', icon: <ListTodo />, run: () => navigate('/weekly') },
       { id: 'add-leave', label: 'Add leave', icon: <Plus />, run: () => navigate('/leave?new=1'), admin: true },
+      { id: 'tutorial', label: 'Start tutorial', icon: <GraduationCap />, run: () => useTour.getState().openHub() },
       { id: 'toggle-sidebar', label: 'Toggle sidebar', icon: <PanelLeft />, run: toggleSidebar },
       isAdmin
         ? { id: 'lock', label: 'Lock (switch to view-only)', icon: <Lock />, run: () => logout.mutate(undefined, { onSuccess: () => toast.info('Locked') }) }

@@ -44,6 +44,13 @@ server on <http://127.0.0.1:5000> and opens your browser.
 `PATHFINDER_ADMIN_PASSWORD` can supply the password non-interactively (first run or reset).
 `PATHFINDER_DATA_DIR` (folder) or `PATHFINDER_DB_URL` (SQLAlchemy URL) move the database.
 
+## Tutorial
+
+PathFinder has a built-in guided tour that spotlights the real screens and explains every feature in 10 short chapters
+(getting around, projects & tasks, Gantt, people, calendars, leave, loans, weekly update, reports, settings).
+It opens automatically on first visit; start it anytime from **Tutorial** in the sidebar, the **?** button at the top right,
+or **Ctrl+K → Start tutorial**. Use → / ← to move and Esc to leave.
+
 ## Admin vs view-only
 
 Anyone who can open the page can **read** everything. Changes need the admin password: click the

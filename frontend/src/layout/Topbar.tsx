@@ -1,6 +1,7 @@
-import { Lock, LockOpen, Menu as MenuIcon, Search } from 'lucide-react';
+import { CircleHelp, Lock, LockOpen, Menu as MenuIcon, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button, IconButton, Menu, Tooltip, toast } from '@/components/ui';
+import { useTour } from '@/features/tour';
 import { useAuthUi, useIsAdmin, useLogout } from '@/lib/auth';
 import { modKeyLabel } from '@/lib/useHotkey';
 import { Breadcrumbs } from './Breadcrumbs';
@@ -13,6 +14,7 @@ export function Topbar() {
   const openUnlock = useAuthUi((s) => s.openUnlock);
   const logout = useLogout();
   const navigate = useNavigate();
+  const openTutorial = useTour((s) => s.openHub);
   return (
     <header className="no-print sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border/60 bg-bg/75 px-4 backdrop-blur-xl lg:px-8">
       <IconButton label="Open navigation" className="lg:hidden" onClick={() => setMobileNav(true)}>
@@ -25,6 +27,11 @@ export function Topbar() {
         <Button variant="ghost" size="sm" className="hidden text-muted sm:inline-flex" leftIcon={<Search className="h-4 w-4" />} onClick={() => setPalette(true)}>
           <span className="pf-kbd">{modKeyLabel}</span><span className="pf-kbd -ml-1">K</span>
         </Button>
+        <Tooltip content="Tutorial">
+          <IconButton label="Open tutorial" onClick={() => openTutorial()}>
+            <CircleHelp className="h-[1.05rem] w-[1.05rem]" />
+          </IconButton>
+        </Tooltip>
         <ThemeMenu />
         {isAdmin ? (
           <Menu

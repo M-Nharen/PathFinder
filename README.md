@@ -38,6 +38,7 @@ server on <http://127.0.0.1:5000> and opens your browser.
 | `python run.py --lan` | listen on `0.0.0.0` so others on your network can open it |
 | `python run.py --port 8080` | use another port |
 | `python run.py --no-browser` | don't open a browser window |
+| `python run.py --clear` | delete **all** projects, tasks, people, calendars, leave and loans (asks you to type `yes`); keeps the admin password and settings |
 | `python run.py --reset-password` | set a new admin password and exit |
 
 `PATHFINDER_ADMIN_PASSWORD` can supply the password non-interactively (first run or reset).

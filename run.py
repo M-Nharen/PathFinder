@@ -4,6 +4,7 @@
     python run.py                 # start on http://127.0.0.1:5000 and open the browser
     python run.py --lan           # listen on 0.0.0.0 (reachable from your network)
     python run.py --seed          # (re)load the demo data before starting
+    python run.py --clear         # delete ALL planning data (keeps admin password + settings)
     python run.py --reset-password
     python run.py --port 8080 --no-browser
 
@@ -66,6 +67,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--lan", action="store_true", help="bind 0.0.0.0 instead of 127.0.0.1")
     ap.add_argument("--port", type=int, default=5000)
     ap.add_argument("--seed", action="store_true", help="wipe planning data and load the demo data")
+    ap.add_argument("--clear", action="store_true", help="delete all planning data (projects, people, calendars, leave, loans); keeps admin password and settings")
     ap.add_argument("--reset-password", action="store_true", help="set a new admin password and exit")
     ap.add_argument("--no-browser", action="store_true", help="do not open a browser window")
     args = ap.parse_args(argv)
@@ -85,11 +87,25 @@ def main(argv: list[str] | None = None) -> None:
         if get_credential(session) is None:
             set_admin_password(session, prompt_password("Welcome to PathFinder! Choose an admin password."))
             print("Admin password saved.")
+        if args.clear:
+            answer = input("This deletes ALL projects, tasks, people, calendars, leave and loans. Type 'yes' to continue: ")
+            if answer.strip().lower() != "yes":
+                print("Cancelled; nothing was deleted.")
+                return
+            from app.seed import wipe
+
+            wipe(session)
+            session.commit()
+            print("All planning data cleared. Admin password and settings kept.")
         if args.seed:
             from app.seed import seed_demo
 
             seed_demo(session, reset=True)
             print("Demo data loaded.")
+        else:
+            from app.seed import ensure_default_leave_types
+
+            ensure_default_leave_types(session)
     finally:
         session.close()
 

@@ -178,3 +178,8 @@ body {
 /* logo route animation */
 @keyframes pf-route { to { stroke-dashoffset: -12; } }
 .pf-route-anim { animation: pf-route 1.2s linear infinite; }
+
+/* Route fade-in (AppShell). Ends at the element's normal state, so it can never stay hidden. */
+@keyframes pf-page-in { from { opacity: 0; transform: translateY(6px); } }
+.pf-page-in { animation: pf-page-in 180ms ease-out; }
+[data-reduce-motion='true'] .pf-page-in { animation: none; }

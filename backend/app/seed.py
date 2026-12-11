@@ -302,3 +302,21 @@ if __name__ == "__main__":  # pragma: no cover
     s = dbmod.get_session()
     seed_demo(s)
     print("Seeded demo data.")
+
+
+DEFAULT_LEAVE_TYPES = [
+    ("Casual Leave", "#2DD4BF", 12, True),
+    ("Sick Leave", "#FB7185", 12, True),
+    ("Earned Leave", "#60A5FA", 15, True),
+    ("Unpaid Leave", "#94A3B8", 0, False),
+]
+
+
+def ensure_default_leave_types(db: Session) -> bool:
+    """Give an empty workspace a starter set of leave types (editable in Settings). Returns True if added."""
+    if db.query(m.LeaveType).first() is not None:
+        return False
+    for name, color, quota, paid in DEFAULT_LEAVE_TYPES:
+        db.add(m.LeaveType(name=name, color=color, annual_quota_days=quota, paid=paid))
+    db.commit()
+    return True

@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import { Suspense, useEffect } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { ConfirmHost, Spinner, Toaster } from '@/components/ui';
@@ -39,13 +38,13 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
         <main id="main" className="min-w-0 flex-1" tabIndex={-1}>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={section} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }}>
-              <Suspense fallback={<PageFallback />}>
-                <Outlet />
-              </Suspense>
-            </motion.div>
-          </AnimatePresence>
+          {/* CSS fade-in keyed by section. No exit animation: framer-motion's
+              mode="wait" could get stuck at opacity 0 on quick navigation. */}
+          <div key={section} className="pf-page-in">
+            <Suspense fallback={<PageFallback />}>
+              <Outlet />
+            </Suspense>
+          </div>
         </main>
       </div>
       <CommandPalette />

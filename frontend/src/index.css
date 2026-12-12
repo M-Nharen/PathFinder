@@ -183,3 +183,12 @@ body {
 @keyframes pf-page-in { from { opacity: 0; transform: translateY(6px); } }
 .pf-page-in { animation: pf-page-in 180ms ease-out; }
 [data-reduce-motion='true'] .pf-page-in { animation: none; }
+
+/* Small screens: grid/flex items may shrink below their content width (otherwise long rows push the page sideways). */
+main .grid > *, main .flex > .pf-card { min-width: 0; }
+@media (max-width: 640px) {
+  main .justify-between { flex-wrap: wrap; row-gap: 0.5rem; }
+}
+/* Horizontally scrollable tab strips without a visible scrollbar. */
+.pf-scroll-x { scrollbar-width: none; }
+.pf-scroll-x::-webkit-scrollbar { display: none; }

@@ -62,6 +62,19 @@ def prompt_password(reason: str) -> str:
         return pw
 
 
+
+def _lan_ip() -> str | None:
+    """Best guess at this machine's address on the local network (no traffic is sent)."""
+    import socket
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.connect(("10.255.255.255", 1))
+            ip = sock.getsockname()[0]
+        return None if ip.startswith("127.") else ip
+    except OSError:
+        return None
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Run PathFinder")
     ap.add_argument("--lan", action="store_true", help="bind 0.0.0.0 instead of 127.0.0.1")
@@ -118,7 +131,15 @@ def main(argv: list[str] | None = None) -> None:
     if not (FRONTEND_DIST / "index.html").exists():
         print("Note: frontend/dist not found — only the API is served (see /api/docs).")
         url += "api/docs"
-    print(f"PathFinder running at {url}" + (f" (LAN: http://<this-machine>:{args.port}/)" if args.lan else ""))
+    print(f"PathFinder running at {url}")
+    if args.lan:
+        ip = _lan_ip()
+        print("")
+        print("  Open on your phone / other devices (same Wi-Fi):")
+        print(f"    http://{ip}:{args.port}/" if ip else f"    http://<this laptop's IP>:{args.port}/  (couldn't detect the IP; see README)")
+        print("  Others get view-only access; admin needs the password.")
+        print("  If it doesn't load, allow Python through your firewall when asked (Private networks).")
+        print("")
     if not args.no_browser:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     uvicorn.run(create_app(), host=host, port=args.port, log_level="info")

@@ -44,6 +44,13 @@ server on <http://127.0.0.1:5000> and opens your browser.
 `PATHFINDER_ADMIN_PASSWORD` can supply the password non-interactively (first run or reset).
 `PATHFINDER_DATA_DIR` (folder) or `PATHFINDER_DB_URL` (SQLAlchemy URL) move the database.
 
+## Use it from your phone
+
+Start with `python run.py --lan`. The terminal prints the exact address to open (e.g. `http://192.168.1.23:5000/`).
+Your phone must be on the **same Wi-Fi** as the laptop, and the laptop must stay on with PathFinder running.
+If the page won't load, allow Python through the firewall (Windows: "Private networks"). Phones get view-only access
+until you unlock admin with the password.
+
 ## Tutorial
 
 PathFinder has a built-in guided tour that spotlights the real screens and explains every feature in 10 short chapters

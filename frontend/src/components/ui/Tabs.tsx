@@ -41,7 +41,7 @@ export function Tabs<T extends string>({ items, value, onChange, variant = 'unde
     <div
       role="tablist"
       className={cn(
-        'relative flex items-center',
+        'pf-scroll-x relative flex max-w-full items-center overflow-x-auto',
         variant === 'underline' ? 'gap-1 border-b border-border/70' : 'inline-flex gap-0.5 rounded-xl border border-border bg-surface-2/60 p-1',
         className,
       )}
